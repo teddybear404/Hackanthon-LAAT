@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classroom Recording App</title>
+<link rel="stylesheet" href="designing.css">
+
+</head>
+<body>
+
+    <h1>Classroom Recording App</h1>
+    
+    <main>
+    <section class="controls">
+<button id="startBtn">Start Recording</button>
+<button id="stopBtn" disabled>Stop Recording</button>
+<span id="timer">00:00</span>
+   </section>
+<section class="downloads">
+<h2>Latest Recordings</h2>
+<a id="downloadLink" style="display:none;">Download Recording</a>
+</section>
+
+<section class="archive">
+    <h2> Recordings Archive</h2>
+    <ul id="recordingsList"></ul>
+</section>
+ </main>
+
+ <video id="videoPreview" controls></video>
+<script>
+ recorder = null;
+let chunks = [];
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+const timer = document.getElementById('timer');
+const videoPreview = document.getElementById('videoPreview');
+startBtn.addEventListener('click', async () => {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = saveRecording;
+    recorder.start();
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+    startTimer();
+});
+stopBtn.addEventListener('click', () => {
+    recorder.stop();
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    stopTimer();
+});
+function saveRecording() {
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    videoPreview.src = url;
+    const downloadLink = document.getElementById('downloadLink');
+    downloadLink.href = url;
+    downloadLink.download = `recording-${Date.now()}.webm`;
+    downloadLink.style.display = 'block';
+    addToArchive(url);
+    chunks = [];
+}
+function addToArchive(url) {
+    const recordingsList = document.getElementById('recordingsList');
+    const listItem = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = url;
+    link.textContent = `Recording ${new Date().toLocaleString()}`;
+    link.download = `recording-${Date.now()}.webm`;
+    listItem.appendChild(link);
+    recordingsList.appendChild(listItem);
+}
+let timerInterval;
+function startTimer() {
+    let seconds = 0;
+    timerInterval = setInterval(() => {
+        seconds++;
+        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const secs = String(seconds % 60).padStart(2, '0');
+        timer.textContent = `${mins}:${secs}`;
+    }, 1000);
+}
+function stopTimer() {
+    clearInterval(timerInterval);
+    timer.textContent = '00:00';
+}
+
+
+</script>
+<script src="recording.html"></script>
+<script src="code.js"></script>
+
+</body>
+</html>

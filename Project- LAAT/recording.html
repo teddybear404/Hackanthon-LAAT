@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Save My Website Data</title>
+</head>
+<body>
+
+<h2>Write Something (It will save)</h2>
+
+<textarea id="note" rows="8" cols="40" placeholder="Type here..."></textarea>
+<br><br>
+<button onclick="saveData()">Save</button>
+<button onclick="clearData()">Clear</button>
+
+<p id="msg"></p>
+
+<script>
+  // Load saved text when page opens
+  window.onload = function () {
+    document.getElementById("note").value = localStorage.getItem("savedNote") || "";
+  };
+
+  function saveData() {
+    let text = document.getElementById("note").value;
+    localStorage.setItem("savedNote", text);
+    document.getElementById("msg").innerText = "Saved successfully ✅";
+  }
+
+  function clearData() {
+    localStorage.removeItem("savedNote");
+    document.getElementById("note").value = "";
+    document.getElementById("msg").innerText = "Cleared ❌";
+  }
+</script>
+
+
+</body>
+</html>
+  
